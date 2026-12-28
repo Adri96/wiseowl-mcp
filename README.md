@@ -117,9 +117,9 @@ The tools follow the same rules as the app: unfinished tasks carry over to today
 | Tool | What it does |
 | --- | --- |
 | `list_boards` | Your boards, and how many tasks are open on each today. |
-| `get_day` | A day's tasks, with their status, priority and how many times each was carried over. Opening today first brings over what's unfinished, as the app does. In Claude, the day shows up as a list you can tick right in the chat. |
+| `get_day` | A day's tasks, with their status, priority, [notes](#notes) and how many times each was carried over. Opening today first brings over what's unfinished, as the app does. In Claude, the day shows up as a list you can tick right in the chat. |
 | `list_days` | The tasks of a range of days, up to 31. |
-| `search_tasks` | Finds tasks by their text, and if you like by status or between two dates. |
+| `search_tasks` | Finds tasks by their text or their notes, and if you like by status or between two dates. Given a task's id, it shows that task's notes whole. |
 | `get_stale_tasks` | The open tasks that keep being carried over: candidates to do now, break down or drop. Like `get_day` for today, it first brings over what's unfinished. |
 | `get_summary` | How many tasks were done, carried over, dropped or left open in a period of up to 92 days, in total and per day. |
 
@@ -136,7 +136,11 @@ The tools follow the same rules as the app: unfinished tasks carry over to today
 | `create_board` | Creates a board, after the others (up to 10). Tasks go on it when the assistant names it in `add_tasks`. |
 | `rename_board` | Renames a board. Its days and tasks stay as they are. It replaces the old name, so it's flagged as destructive too. |
 
-**Prompts**
+### Notes
+
+A task can have notes, apart from its text. `get_day`, `list_days`, `search_tasks` and `get_stale_tasks` show them next to the task, and only the first 300 characters when they're longer: to read the rest, the assistant calls `search_tasks` with the task's id. Assistants can read notes, but no tool adds or changes them. If an assistant deletes a task and you undo it, its notes come back too.
+
+### Prompts
 
 | Prompt | What it does |
 | --- | --- |
@@ -162,8 +166,8 @@ Removing Wise Owl from the assistant's settings doesn't revoke its access on its
 
 ## Privacy
 
-- An assistant sees the text of the tasks it reads, and your AI provider handles that text under its own terms. Connect only the assistants you trust with it.
-- Wise Owl's logs record which tool an assistant called, how long it took and whether it worked, never the arguments or the replies, which hold your task text. The list of changes in your settings keeps what each assistant changed, so you can undo it.
+- An assistant sees the text and the notes of the tasks it reads, and your AI provider handles them under its own terms. Connect only the assistants you trust with it.
+- Wise Owl's logs record which tool an assistant called, how long it took and whether it worked, never the arguments or the replies, which hold your tasks' text and notes. The list of changes in your settings keeps what each assistant changed, so you can undo it.
 - Without an account, your tasks stay in your browser's local storage and never reach Wise Owl's servers.
 
 The full policy is at [wiseowl.cat/en/privacy-policy](https://wiseowl.cat/en/privacy-policy/).
