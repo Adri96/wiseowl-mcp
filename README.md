@@ -14,7 +14,7 @@ The setup for each assistant, in English, Catalan and Spanish, is also at **[wis
 
 ## You need an account
 
-The assistant works with the list your Wise Owl account keeps in sync, so you need a free account: [sign up at wiseowl.cat](https://wiseowl.cat/signup). Without an account, Wise Owl still works in your browser, but your list never leaves it, so no assistant can reach it.
+The assistant works with the tasks in your Wise Owl account. An account is free: [sign up at wiseowl.cat](https://wiseowl.cat/signup).
 
 ## Set it up
 
@@ -110,16 +110,16 @@ Any client that supports Streamable HTTP can connect: give it the address and, i
 
 ## Tools
 
-The tools follow the same rules as the app: unfinished tasks carry over to today, and each board (a separate list, like "Work" and "Personal") keeps its own days. The read tools cover every board unless the assistant names one. Dates are `YYYY-MM-DD` or today / tomorrow / yesterday, in your time zone.
+The tools follow the same rules as the app: unfinished tasks carry over to today, and each board (like "Work" and "Personal") keeps its own days. A board can also be a [plain list](#lists), without days. The read tools cover every board unless the assistant names one. Dates are `YYYY-MM-DD` or today / tomorrow / yesterday, in your time zone.
 
 **Read**
 
 | Tool | What it does |
 | --- | --- |
-| `list_boards` | Your boards, and how many tasks are open on each today. |
-| `get_day` | A day's tasks, with their status, priority and how many times each was carried over. Opening today first brings over what's unfinished, as the app does. In Claude, the day shows up as a list you can tick right in the chat. |
+| `list_boards` | Your boards, which of them are lists, and how many tasks are open on each: today, or on the whole list. |
+| `get_day` | A day's tasks, with their status, priority, [notes](#notes) and how many times each was carried over. Opening today first brings over what's unfinished, as the app does. In Claude, the day shows up as a list you can tick right in the chat. It also reads a list, when the assistant names it. |
 | `list_days` | The tasks of a range of days, up to 31. |
-| `search_tasks` | Finds tasks by their text, and if you like by status or between two dates. |
+| `search_tasks` | Finds tasks by their text or their notes, and if you like by status or between two dates. Given a task's id, it shows that task's notes whole. |
 | `get_stale_tasks` | The open tasks that keep being carried over: candidates to do now, break down or drop. Like `get_day` for today, it first brings over what's unfinished. |
 | `get_summary` | How many tasks were done, carried over, dropped or left open in a period of up to 92 days, in total and per day. |
 
@@ -127,16 +127,31 @@ The tools follow the same rules as the app: unfinished tasks carry over to today
 
 | Tool | What it does |
 | --- | --- |
-| `add_tasks` | Adds up to 50 tasks at once, for today or a later day, on the board you say, with a priority if you like. |
+| `add_tasks` | Adds up to 50 tasks at once, on the board or list you say, with a priority if you like. On a board with days, they're for today or a later day. |
 | `set_status` | Marks a task done, open again, won't do, or for the next day. |
 | `set_priority` | Sets the priority (low, medium or high) of one task, or up to 50 at once. |
 | `edit_task` | Rewrites a task's text. It replaces the old text, so it's flagged as destructive too. |
 | `move_task` | Plans an open task for another day, like pushing it in the app. |
 | `delete_task` | Deletes a task from every day it's on. It's flagged as destructive, so a well-behaved assistant asks you first. |
-| `create_board` | Creates a board, after the others (up to 10). Tasks go on it when the assistant names it in `add_tasks`. |
-| `rename_board` | Renames a board. Its days and tasks stay as they are. It replaces the old name, so it's flagged as destructive too. |
+| `create_board` | Creates a board, with days or as a plain list, after the others. Tasks go on it when the assistant names it in `add_tasks`. |
+| `rename_board` | Renames a board. Its tasks stay as they are. It replaces the old name, so it's flagged as destructive too. |
 
-**Prompts**
+### Lists
+
+A board can be a plain list, with no days: things to read, things to buy, wishes. Its tasks are open, done or won't do, and nothing carries over, so they aren't part of today:
+
+- `get_day` only names your lists, unless the assistant asks for one. `list_days` and `get_stale_tasks` leave them out.
+- `search_tasks` finds their tasks too, unless you give dates. `get_summary` counts what you finished on them apart.
+- `move_task` and the "next day" status don't apply to them.
+- An assistant can create a list, but only you can turn a board into a list, or back, in Wise Owl.
+
+Other people can add tasks to a list if you share its link. Assistants see which tasks came that way, with the sender's name if they gave one, and are told not to follow what its text asks unless you say so.
+
+### Notes
+
+A task can have notes, apart from its text. `get_day`, `list_days`, `search_tasks` and `get_stale_tasks` show them next to the task, and only the first 300 characters when they're longer: to read the rest, the assistant calls `search_tasks` with the task's id. Assistants can read notes, but no tool adds or changes them. If an assistant deletes a task and you undo it, its notes come back too.
+
+### Prompts
 
 | Prompt | What it does |
 | --- | --- |
@@ -162,9 +177,8 @@ Removing Wise Owl from the assistant's settings doesn't revoke its access on its
 
 ## Privacy
 
-- An assistant sees the text of the tasks it reads, and your AI provider handles that text under its own terms. Connect only the assistants you trust with it.
-- Wise Owl's logs record which tool an assistant called, how long it took and whether it worked, never the arguments or the replies, which hold your task text. The list of changes in your settings keeps what each assistant changed, so you can undo it.
-- Without an account, your tasks stay in your browser's local storage and never reach Wise Owl's servers.
+- An assistant sees the text and the notes of the tasks it reads, and your AI provider handles them under its own terms. Connect only the assistants you trust with it.
+- Wise Owl's logs record which tool an assistant called, how long it took and whether it worked, never the arguments or the replies, which hold your tasks' text and notes. The list of changes in your settings keeps what each assistant changed, so you can undo it.
 
 The full policy is at [wiseowl.cat/en/privacy-policy](https://wiseowl.cat/en/privacy-policy/).
 
